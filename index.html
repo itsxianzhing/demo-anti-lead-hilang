@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo Anti-Lead-Hilang — @itsxianzhing</title>
+<style>
+:root{--cream:#F7F2E9;--ink:#16130E;--orange:#E85D04;--lime:#B7E35B;--card:#fff;--muted:#6B6257;--line:#E7DDCE}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--cream);color:var(--ink)}
+header{padding:28px 36px 10px;display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap}
+h1{font-size:42px;line-height:.95;margin:6px 0;letter-spacing:-.03em}h1 span{color:var(--orange)}
+.sub{color:var(--muted);max-width:720px;line-height:1.5}
+.badge{background:var(--ink);color:#fff;padding:9px 14px;border-radius:999px;font-weight:800;font-size:13px;letter-spacing:.06em}
+.badge b{color:var(--lime)}
+main{padding:18px 36px 40px;display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 10px 30px rgba(60,40,10,.06)}
+.card h2{margin:0 0 6px;font-size:20px}.hint{color:var(--muted);font-size:14px;line-height:1.45;margin:0 0 14px}
+.btns{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+button{border:1px solid var(--ink);background:#fff;color:var(--ink);padding:10px 14px;border-radius:999px;font-weight:700;cursor:pointer}
+button:hover{transform:translateY(-1px)}button.primary{background:var(--ink);color:#fff}button.orange{background:var(--orange);border-color:var(--orange);color:#fff}button.lime{background:var(--lime)}
+.chat{display:flex;flex-direction:column;gap:10px;min-height:340px;max-height:460px;overflow:auto;padding:6px 2px}
+.msg{max-width:82%;padding:12px 14px;border-radius:18px;line-height:1.45;font-size:15px}
+.msg.cust{align-self:flex-start;background:#F1E9DA;border-bottom-left-radius:5px}
+.msg.agent{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:5px}
+.msg small{display:block;opacity:.65;margin-bottom:4px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{background:#FBF8F1;border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+.field label{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:800}
+.field div{font-weight:800;margin-top:3px}
+.score{display:flex;align-items:center;gap:14px;margin:14px 0}
+.ring{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:900;background:conic-gradient(var(--orange) calc(var(--p)*1%),#EDE4D3 0)}
+.ring i{background:#fff;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;font-style:normal}
+select,input,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+textarea{min-height:92px;resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.pill{display:inline-block;padding:4px 9px;border-radius:999px;font-weight:800;font-size:12px;background:#F1E9DA}
+.pill.hot{background:var(--lime)}.pill.wait{background:#FFD9B8}.pill.done{background:#D8F3C2}
+.full{grid-column:1/-1}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:var(--ink);color:#fff;border-radius:16px;padding:16px}.stat b{font-size:30px;display:block}.stat span{opacity:.75;font-size:13px}
+.stat:nth-child(2){background:var(--orange)}.stat:nth-child(3){background:#2E4A12}.stat:nth-child(4){background:#fff;color:var(--ink);border:1px solid var(--line)}
+footer{padding:0 36px 34px;color:var(--muted);font-size:14px}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:14px}header{padding:22px 18px 4px}h1{font-size:34px}.summary{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div style="font-weight:800">@itsxianzhing · demo internal</div>
+    <h1>Chat masuk.<br><span>Jangan sampai hilang.</span></h1>
+    <p class="sub">Simulasi agent anti-lead-hilang untuk bisnis custom/pre-order. Chat dummy dibaca, kebutuhan dicatat terstruktur, keseriusan dinilai, follow-up disiapkan. Manusia tetap pegang percakapan terakhir.</p>
+  </div>
+  <div class="badge">DEMO · <b>DATA DUMMY</b> · BUKAN KLIEN ASLI</div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. Chat masuk</h2>
+    <p class="hint">Pilih skenario, atau tambah chat dummy sendiri. Ini simulasi lokal, tidak terhubung ke WhatsApp siapa pun.</p>
+    <div class="btns">
+      <button class="primary" onclick="loadScenario('serius')">▶ Skenario: serius, mau DP</button>
+      <button onclick="loadScenario('nanya')">Skenario: cuma nanya harga</button>
+      <button onclick="loadScenario('diam')">Skenario: diam setelah harga</button>
+      <button onclick="resetDemo()">Reset</button>
+    </div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div style="display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:12px">
+      <input id="customChat" placeholder="Tambah chat dummy… contoh: kak bisa 50 kaos buat minggu depan?">
+      <button class="orange" onclick="addCustom()">Kirim chat</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Yang dicatat agent</h2>
+    <p class="hint">Bukan cuma balas cepat. Kebutuhan customer diubah jadi catatan yang bisa ditindaklanjuti owner.</p>
+    <div class="grid" id="fields"></div>
+    <div class="score">
+      <div class="ring" id="ring" style="--p:0"><i id="scoreNum">0</i></div>
+      <div>
+        <b id="scoreLabel">Belum ada lead</b>
+        <div class="hint" id="scoreReason" style="margin:4px 0 0">Jalankan skenario untuk melihat penilaian keseriusan.</div>
+      </div>
+    </div>
+    <label style="font-weight:800;font-size:14px">Status lead</label>
+    <select id="status" onchange="setStatus(this.value)">
+      <option value="baru">Baru</option><option value="nanya">Nanya-nanya</option>
+      <option value="serius">Serius</option><option value="menunggu-dp">Menunggu DP</option>
+      <option value="lunas">Lunas / slot terkunci</option>
+    </select>
+    <div class="btns">
+      <button class="lime" onclick="makeFollowup()">Buat follow-up H+1</button>
+      <button onclick="markDp()">Tandai DP masuk</button>
+    </div>
+    <label style="font-weight:800;font-size:14px">Draft follow-up (diperiksa manusia sebelum kirim)</label>
+    <textarea id="followup" placeholder="Draft follow-up sopan akan muncul di sini…"></textarea>
+  </section>
+
+  <section class="card full">
+    <h2>3. Ringkasan owner hari ini</h2>
+    <p class="hint">Owner tidak perlu scroll chat satu-satu. Yang penting naik ke permukaan.</p>
+    <div class="summary">
+      <div class="stat"><b id="stTotal">0</b><span>lead tercatat</span></div>
+      <div class="stat"><b id="stHot">0</b><span>serius / siap DP</span></div>
+      <div class="stat"><b id="stWait">0</b><span>menunggu follow-up</span></div>
+      <div class="stat"><b id="stValue">Rp0</b><span>estimasi nilai pipeline</span></div>
+    </div>
+    <p id="ownerNote" style="line-height:1.55;margin:16px 0 0"></p>
+  </section>
+
+  <section class="card full">
+    <h2>4. Pipeline order custom</h2>
+    <p class="hint">Semua lead dummy hari ini dalam satu tabel. Klik baris untuk membuka detailnya di panel atas.</p>
+    <div style="overflow:auto"><table>
+      <thead><tr><th>Customer (dummy)</th><th>Kebutuhan</th><th>Qty</th><th>Deadline</th><th>Skor</th><th>Status</th><th>Next step</th></tr></thead>
+      <tbody id="pipeline"></tbody>
+    </table></div>
+  </section>
+</main>
+<footer>Demo lokal @itsxianzhing · data dummy · semi-manual v1 tanpa WhatsApp API · follow-up selalu diperiksa manusia sebelum dikirim · tidak ada klaim klien atau hasil.</footer>
+
+<script>
+const scenarios={
+ serius:{name:'Rani — komunitas kampus (dummy)',value:3600000,score:88,status:'menunggu-dp',
+  fields:{Produk:'Kaos custom sablon',Qty:'60 pcs',Desain:'Logo depan, 2 warna',Deadline:'Sabtu depan',Budget:'± Rp60rb/pcs',DP:'Siap transfer 50%'},
+  reason:'Qty jelas, deadline jelas, desain sudah ada, dan customer sendiri menyebut DP.',
+  msgs:[['cust','Halo kak, bisa bikin kaos custom buat komunitas?'],['agent','Bisa kak. Boleh info jumlah, desain, dan kapan dipakai?'],['cust','60 pcs, logo depan 2 warna, dipakai Sabtu depan. Budget sekitar 60rb per kaos.'],['agent','Siap, saya catat ya kak. Untuk kunci slot produksi biasanya DP 50% dulu.'],['cust','Oke kak, kirim nomor rekeningnya aja, saya transfer DP hari ini.']],
+  follow:'Halo Kak Rani, terima kasih ya. Saya bantu kunci slot 60 kaos untuk Sabtu depan setelah DP 50% masuk. Kalau ada file logo versi paling jernih, boleh sekalian dikirim biar langsung kami siapkan. — Admin'},
+ nanya:{name:'Bimo — nanya harga (dummy)',value:0,score:34,status:'nanya',
+  fields:{Produk:'Kaos custom',Qty:'Belum disebut',Desain:'Belum ada',Deadline:'Belum disebut',Budget:'Nanya harga dulu',DP:'Belum dibahas'},
+  reason:'Baru tanya harga. Belum ada qty, desain, atau deadline, jadi belum bisa dinilai serius.',
+  msgs:[['cust','Kak, kaos custom harganya berapa?'],['agent','Tergantung jumlah dan desainnya kak. Rencananya berapa pcs dan dipakai kapan?'],['cust','Oh gitu, nanti saya kabari lagi ya.']],
+  follow:'Halo Kak Bimo, santai aja kak. Kalau nanti sudah tahu jumlah dan kapan dipakainya, kirim aja ke sini, saya bantu hitungkan yang paling masuk akal. — Admin'},
+ diam:{name:'Sari — diam setelah harga (dummy)',value:1800000,score:67,status:'serius',
+  fields:{Produk:'Kaos panitia',Qty:'30 pcs',Desain:'Tulisan dada kiri',Deadline:'2 minggu lagi',Budget:'Dikirim estimasi',DP:'Belum balas'},
+  reason:'Kebutuhan cukup jelas, tapi diam setelah estimasi harga. Ini lead yang paling sering hilang kalau tidak di-follow-up.',
+  msgs:[['cust','Kak bisa 30 kaos panitia? Tulisan kecil di dada kiri, buat 2 minggu lagi.'],['agent','Bisa kak. Estimasi saya kirim ya, DP 50% untuk kunci slot.'],['cust','Oke kak, saya pikir-pikir dulu.']],
+  follow:'Halo Kak Sari, izin follow-up pelan ya. Slot produksi untuk 30 kaos panitia masih bisa kami tahan sampai besok. Kalau budgetnya perlu disesuaikan, bilang aja kak, kita cari opsi yang tetap rapi. — Admin'}
+};
+let leads=[],active=null;
+const $=id=>document.getElementById(id);
+const fmt=n=>'Rp'+n.toLocaleString('id-ID');
+function renderChat(lead){
+  $('chat').innerHTML=lead.msgs.map(m=>`<div class="msg ${m[0]}"><small>${m[0]==='cust'?lead.name.split(' —')[0]+' (dummy)':'Agent / admin'}</small>${m[1]}</div>`).join('');
+  $('chat').scrollTop=$('chat').scrollHeight;
+}
+function renderFields(lead){
+  $('fields').innerHTML=Object.entries(lead.fields).map(([k,v])=>`<div class="field"><label>${k}</label><div>${v}</div></div>`).join('');
+  $('ring').style.setProperty('--p',lead.score);$('scoreNum').textContent=lead.score;
+  $('scoreLabel').textContent=lead.score>=80?'Serius — prioritaskan':lead.score>=55?'Potensial — follow-up':'Belum jelas — gali dulu';
+  $('scoreReason').textContent=lead.reason;$('status').value=lead.status;
+}
+function pill(s){return s==='menunggu-dp'?'<span class="pill wait">Menunggu DP</span>':s==='lunas'?'<span class="pill done">Lunas</span>':s==='serius'?'<span class="pill hot">Serius</span>':s==='nanya'?'<span class="pill">Nanya</span>':'<span class="pill">Baru</span>'}
+function nextStep(l){return l.status==='lunas'?'Produksi':l.status==='menunggu-dp'?'Ingatkan DP':l.score>=55?'Follow-up H+1':'Gali kebutuhan'}
+function renderPipeline(){
+  $('pipeline').innerHTML=leads.map((l,i)=>`<tr onclick="openLead(${i})" style="cursor:pointer"><td><b>${l.name}</b></td><td>${l.fields.Produk}</td><td>${l.fields.Qty}</td><td>${l.fields.Deadline}</td><td><b>${l.score}</b></td><td>${pill(l.status)}</td><td>${nextStep(l)}</td></tr>`).join('')||'<tr><td colspan="7">Belum ada lead. Jalankan skenario di atas.</td></tr>';
+  $('stTotal').textContent=leads.length;
+  $('stHot').textContent=leads.filter(l=>l.score>=80||l.status==='menunggu-dp').length;
+  $('stWait').textContent=leads.filter(l=>l.score>=55&&l.status!=='lunas').length;
+  $('stValue').textContent=fmt(leads.reduce((a,l)=>a+(l.value||0),0));
+  const hot=leads.filter(l=>l.score>=80).map(l=>l.name.split(' —')[0]).join(', ');
+  $('ownerNote').innerHTML=leads.length?`<b>Catatan owner:</b> ${hot?`prioritaskan <b>${hot}</b> karena paling siap DP. `:''}Lead yang diam setelah harga jangan dibiarkan tenggelam di chat — follow-up sopan H+1 sudah disiapkan, tinggal diperiksa lalu kirim.`:'Jalankan satu skenario, lalu lihat ringkasan owner berubah otomatis.';
+}
+function openLead(i){active=leads[i];renderChat(active);renderFields(active);$('followup').value='';}
+function loadScenario(key){
+  const s=JSON.parse(JSON.stringify(scenarios[key]));
+  const existing=leads.findIndex(l=>l.name===s.name);
+  if(existing>=0){openLead(existing);return;}
+  leads.push(s);active=s;renderChat(s);renderFields(s);renderPipeline();$('followup').value='';
+}
+function addCustom(){
+  const text=$('customChat').value.trim();if(!text)return;
+  if(!active){loadScenario('nanya');}
+  active.msgs.push(['cust',text]);
+  const qty=text.match(/(\d+)\s*(pcs|kaos|box|porsi)?/i);
+  if(qty&&parseInt(qty[1])>1){active.fields.Qty=qty[1]+' pcs';active.score=Math.min(95,active.score+18);active.reason='Qty mulai jelas dari chat terakhir. Agent menaikkan skor dan menyiapkan pertanyaan lanjutan.';}
+  if(/minggu|besok|deadline|tanggal/i.test(text)){active.fields.Deadline='Disebut di chat';active.score=Math.min(95,active.score+10);}
+  if(/dp|transfer|bayar/i.test(text)){active.fields.DP='Menyebut DP';active.status='menunggu-dp';active.score=Math.min(98,active.score+15);}
+  active.msgs.push(['agent','Siap kak, saya catat. Boleh sekalian info desain dan kapan dipakai, biar slotnya bisa saya cek?']);
+  $('customChat').value='';renderChat(active);renderFields(active);renderPipeline();
+}
+function setStatus(v){if(!active)return;active.status=v;renderPipeline();}
+function markDp(){if(!active)return;active.status='lunas';active.fields.DP='DP masuk (dummy)';active.score=100;active.reason='DP tercatat masuk. Slot produksi terkunci, owner tinggal pantau progres.';renderFields(active);renderPipeline();}
+function makeFollowup(){if(!active){alert('Jalankan skenario dulu ya.');return;}$('followup').value=active.follow;}
+function resetDemo(){leads=[];active=null;$('chat').innerHTML='';$('fields').innerHTML='';$('followup').value='';$('scoreNum').textContent=0;$('ring').style.setProperty('--p',0);$('scoreLabel').textContent='Belum ada lead';$('scoreReason').textContent='Jalankan skenario untuk melihat penilaian keseriusan.';renderPipeline();}
+loadScenario('serius');loadScenario('diam');loadScenario('nanya');openLead(0);
+</script>
+</body>
+</html>
